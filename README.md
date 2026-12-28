@@ -185,6 +185,22 @@ curl -X POST http://localhost:8080/orders \
   -d '{"items":[{"productId":1,"quantity":2},{"productId":5,"quantity":1}]}'
 ```
 
+## Exemplos de resposta
+
+Requisições feitas no Postman, com a API rodando localmente.
+
+**Login** (`POST /oauth2/token`), com o token oculto na imagem:
+
+![Resposta 200 do login, com tipo Bearer e validade do token](docs/images/login.png)
+
+**Catálogo de produtos** (`GET /products`), paginado e ordenado por nome:
+
+![Resposta 200 com a lista de produtos](docs/images/produtos.png)
+
+**Registro de pedido** (`POST /orders`), com cliente, itens e subtotais:
+
+![Resposta 201 com o pedido criado](docs/images/pedido.png)
+
 ## Tratamento de erros
 
 | Status | Quando ocorre |
