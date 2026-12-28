@@ -22,6 +22,87 @@ Projeto desenvolvido na trilha **Java Spring Profissional**, da [DevSuperior](ht
 - Consulta de pedido permitida só ao dono do pedido ou a um administrador
 - Validação de dados e respostas de erro padronizadas
 
+## Requisitos
+
+O escopo vem do documento de requisitos do curso, que descreve uma loja com catálogo, carrinho, pedidos e área administrativa. Este repositório cobre a parte de back-end destes casos de uso:
+
+| Caso de uso | Quem acessa | O que faz |
+|---|---|---|
+| Consultar catálogo | Todos | Lista os produtos em páginas, com filtro opcional pelo nome |
+| Login | Todos | Troca e-mail e senha por um token de acesso |
+| Manter produtos | ADMIN | Cadastra, altera e exclui produtos |
+| Registrar pedido | CLIENT | Grava os itens escolhidos em nome do usuário logado |
+| Consultar pedido | Dono do pedido ou ADMIN | Mostra itens, subtotais, total e situação do pedido |
+
+Regras de negócio aplicadas no código:
+
+- O preço é copiado para o item no momento da compra, então mudar o preço do produto não altera pedidos antigos.
+- Todo pedido novo começa como `WAITING_PAYMENT`.
+- O produto precisa de nome com 3 a 80 caracteres, descrição com pelo menos 10, preço positivo e ao menos uma categoria.
+- O pedido precisa ter pelo menos um item.
+
+Cadastro de usuários e registro de pagamentos ainda não têm endpoints.
+
+O protótipo das telas, criado pela DevSuperior, está no [Figma do DSCommerce](https://www.figma.com/file/ZrGNVNG0kZL6txDv4G8P6s/DSCommerce).
+
+## Modelo de domínio
+
+```mermaid
+classDiagram
+    direction LR
+    class User {
+        Long id
+        String name
+        String email
+        String phone
+        LocalDate birthDate
+        String password
+    }
+    class Role {
+        Long id
+        String authority
+    }
+    class Order {
+        Long id
+        Instant moment
+        OrderStatus status
+    }
+    class OrderStatus {
+        <<enumeration>>
+        WAITING_PAYMENT
+        PAID
+        SHIPPED
+        DELIVERED
+        CANCELLED
+    }
+    class Payment {
+        Long id
+        Instant moment
+    }
+    class OrderItem {
+        Integer quantity
+        Double price
+    }
+    class Product {
+        Long id
+        String name
+        String description
+        Double price
+        String imgUrl
+    }
+    class Category {
+        Long id
+        String name
+    }
+    User "*" -- "*" Role
+    User "1" -- "*" Order : client
+    Order "1" -- "0..1" Payment
+    Order ..> OrderStatus
+    Order "1" -- "*" OrderItem
+    Product "1" -- "*" OrderItem
+    Product "*" -- "*" Category
+```
+
 ## Arquitetura
 
 A aplicação é dividida em camadas:
